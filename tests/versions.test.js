@@ -81,7 +81,13 @@ test("3.9 inherits missing pages and uses its own files when present", () => {
     fs.writeFileSync(override, "---\ntitle: Конфигурация\n---\n\nversion-specific-change\n");
     const newPage = path.join(source, "content/versions/3.9/only-39.md");
     fs.writeFileSync(newPage, "---\ntitle: Только в 3.9\n---\n");
-    fs.appendFileSync(path.join(source, "content/versions/3.8/modules/service.md"), "\ninherited-base-change\n");
+    fs.appendFileSync(path.join(source, "content/versions/3.8/modules/service.md"), [
+      "\ninherited-base-change `a < b && x > y`",
+      "```mermaid\nflowchart TD\n  example1[\"diagram-only-one\"]\n```",
+      "text-between-diagrams",
+      "```mermaid\nflowchart TD\n  example2[\"diagram-only-two\"]\n```",
+      "text-after-diagrams\n",
+    ].join("\n\n"));
     const config = path.join(temporary, "params.toml");
     fs.writeFileSync(config, '[params]\ngithub_repo = "https://example.com/docs"\n');
     const destination = path.join(temporary, "public");
@@ -129,7 +135,17 @@ test("3.9 inherits missing pages and uses its own files when present", () => {
 
     const index = JSON.parse(fs.readFileSync(path.join(destination, "index.json"), "utf8"));
     assert.ok(index.some(item => item.url === "/versions/3.9/api/config/" && item.text.includes("version-specific-change")));
-    assert.ok(index.some(item => item.url === "/versions/3.9/modules/service/" && item.text.includes("inherited-base-change")));
+    const indexedService = index.find(item => item.url === "/versions/3.9/modules/service/");
+    assert.ok(indexedService.text.includes("inherited-base-change"));
+    assert.ok(indexedService.text.includes("a < b && x > y"));
+    assert.ok(indexedService.text.includes("text-between-diagrams"));
+    assert.ok(indexedService.text.includes("text-after-diagrams"));
+    assert.doesNotMatch(indexedService.text, /diagram-only-|flowchart TD|Для отображения схемы включите JavaScript/);
+    assert.match(indexedService.diagrams, /diagram-only-one/);
+    assert.match(indexedService.diagrams, /diagram-only-two/);
+    const architecture = index.find(item => item.url === "/versions/3.9/architecture/");
+    assert.ok(architecture.text.includes("Административный и клиентский интерфейсы"));
+    assert.doesNotMatch(architecture.text, /flowchart TD|&#34;|--&gt;/);
 
     for (const version of ["3.9.99", "3.10"]) {
       const directory = path.join(source, "content/versions", version);

@@ -7,5 +7,5 @@
     <ol></ol>
   </div>
 </article>
-<script defer src="{{ "js/search.js" | relURL }}"></script>
+<script defer src="{{ "js/search.js" | relURL }}?v={{ readFile "static/js/search.js" | sha256 }}"></script>
 {{ end }}

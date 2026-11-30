@@ -9,7 +9,7 @@ const normalize = value => value.normalize("NFKC").toLocaleLowerCase("ru").repla
 
 if (query) {
   status.textContent = "Ищем…";
-  fetch(results.dataset.index)
+  fetch(results.dataset.index, { cache: "no-cache" })
     .then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
@@ -19,7 +19,7 @@ if (query) {
       const terms = normalize(query).split(/\s+/).filter(Boolean);
       const matches = pages.filter(page =>
         page.url.startsWith(results.dataset.version) &&
-        terms.every(term => normalize(`${page.title} ${page.text}`).includes(term))
+        terms.every(term => normalize(`${page.title} ${page.text} ${page.diagrams || ""}`).includes(term))
       );
       matches.sort((a, b) => {
         const score = page => terms.filter(term => normalize(page.title).includes(term)).length;
