@@ -9,6 +9,7 @@
   "install/" "📦"
   "modules/" "🧩"
   "setup/" "⚙️"
+  "setup/templates/" "📝"
   "manage/" "🛠️"
   "api/" "🔌"
   "contribution/" "🤝"
@@ -74,7 +75,7 @@
       {{ $icon := index $sectionIcons (strings.TrimPrefix $version.RelPermalink .RelPermalink) }}
       <a class="section-link" href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}><span class="sidebar-icon" aria-hidden="true">{{ $icon }}</span><span>{{ .Title }}</span></a>
       {{ if .IsSection }}
-        {{ partial "nav-children.html" (dict "section" . "current" $ "depth" 1) }}
+        {{ partial "nav-children.html" (dict "section" . "current" $ "depth" 1 "version" $version "icons" $sectionIcons) }}
       {{ end }}
       {{ end }}
       {{ end }}

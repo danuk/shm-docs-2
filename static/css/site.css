@@ -68,6 +68,7 @@
 .sidebar a:hover { color: #72a1e5; }
 .sidebar nav > a:first-child { margin-bottom: 1rem; border-bottom: 1px solid #30638e; color: #30638e; font-weight: 700; }
 .sidebar .nested { padding-left: 1.5rem; color: #495057; font-weight: 300; }
+.sidebar .nested-icon { display: inline-block; width: 1.5rem; margin-left: -1.5rem; text-align: center; }
 .sidebar [aria-current="page"] { font-weight: 700; }
 .page-actions { padding: 2rem 1rem; border-left: 1px solid #dee2e6; }
 .page-actions-inner { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; }
