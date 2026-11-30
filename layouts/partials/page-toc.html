@@ -1,0 +1,38 @@
+{{ $headings := findRESubmatch `(?s)<h([2-6]) id="([^"]+)">(.*?)</h[2-6]>` .Content }}
+{{ with $headings }}
+<nav class="page-toc" aria-label="На этой странице">
+  <p>На этой странице</p>
+  {{ $levels := slice }}
+  {{ range . }}
+    {{ $level := int (index . 1) }}
+    {{ if not $levels }}
+      <ul>
+      {{ $levels = $levels | append $level }}
+    {{ else if gt $level (index $levels (sub (len $levels) 1)) }}
+      <ul>
+      {{ $levels = $levels | append $level }}
+    {{ else }}
+      </li>
+      {{ range seq (len $levels) }}
+        {{ if and $levels (gt (index $levels (sub (len $levels) 1)) $level) }}
+          </ul>
+          {{ $levels = first (sub (len $levels) 1) $levels }}
+          {{ if and $levels (ge (index $levels (sub (len $levels) 1)) $level) }}</li>{{ end }}
+        {{ end }}
+      {{ end }}
+      {{ if not $levels }}
+        <ul>
+        {{ $levels = $levels | append $level }}
+      {{ else if gt $level (index $levels (sub (len $levels) 1)) }}
+        <ul>
+        {{ $levels = $levels | append $level }}
+      {{ end }}
+    {{ end }}
+    <li><a href="#{{ index . 2 }}">{{ index . 3 | plainify | htmlUnescape }}</a>
+  {{ end }}
+  </li>
+  {{ range seq (len $levels) }}
+    </ul>{{ if lt . (len $levels) }}</li>{{ end }}
+  {{ end }}
+</nav>
+{{ end }}

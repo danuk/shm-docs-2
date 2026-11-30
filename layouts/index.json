@@ -1,0 +1,7 @@
+{{- $pages := slice -}}
+{{- range site.AllPages -}}
+  {{- if and (or (eq .Kind "page") (eq .Kind "section")) (not .Params.exclude_search) -}}
+    {{- $pages = $pages | append (dict "title" .Title "url" .RelPermalink "text" .Plain) -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages | jsonify -}}

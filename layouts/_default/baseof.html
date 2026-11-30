@@ -1,0 +1,62 @@
+{{ $version := site.GetPage "/versions/current" }}
+{{ with site.GetPage "/versions" }}
+  {{ range .Sections }}{{ if or (eq $.RelPermalink .RelPermalink) ($.IsDescendant .) }}{{ $version = . }}{{ end }}{{ end }}
+{{ end }}
+{{ $content := .Content }}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }} — {{ site.Title }}</title>
+  {{ $docsy := resources.Get "scss/main.scss" | css.Sass }}
+  <link rel="stylesheet" href="{{ $docsy.RelPermalink }}">
+  <link rel="stylesheet" href="{{ "css/site.css" | relURL }}?v={{ readFile "static/css/site.css" | sha256 }}">
+  <script defer src="{{ "js/tabs.js" | relURL }}?v={{ readFile "static/js/tabs.js" | sha256 }}"></script>
+  <script defer src="{{ "js/highlight-tt2.js" | relURL }}?v={{ readFile "static/js/highlight-tt2.js" | sha256 }}"></script>
+  <script defer src="{{ "js/copy-code.js" | relURL }}"></script>
+  {{ if or .Params.mermaid (.Store.Get "hasMermaid") }}
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@8.13.4/dist/mermaid.min.js" integrity="sha512-JERecFUBbsm75UpkVheAuDOE8NdHjQBrPACfEQYPwvPG+fjgCpHAz1Jw2ci9EXmd3DdfiWth3O3CQvcfEg8gsA==" crossorigin="anonymous"></script>
+  <script defer src="{{ "js/mermaid-init.js" | relURL }}"></script>
+  {{ end }}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ "" | relURL }}">{{ with resources.Get "icons/logo.svg" }}<img src="{{ .RelPermalink }}" alt="">{{ end }} SHM / Документация</a>
+  {{ with site.GetPage "/versions" }}
+  <nav aria-label="Версии документации"><span>Версии:</span>
+    {{ range .Sections.ByWeight }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+  </nav>
+  {{ end }}
+  {{ with $version }}
+  <form class="search-form" role="search" action="{{ .RelPermalink }}search/" method="get">
+    <label class="sr-only" for="site-search">Поиск по документации</label>
+    <input id="site-search" name="q" type="search" placeholder="Поиск по документации" required>
+    <button type="submit">Найти</button>
+  </form>
+  {{ end }}
+</header>
+<div class="layout{{ with .File }} layout-with-tools{{ end }}">
+  <aside class="sidebar">
+    {{ with $version }}
+    <nav aria-label="Разделы документации">
+      <a href="{{ $version.RelPermalink }}"{{ if eq $.RelPermalink $version.RelPermalink }} aria-current="page"{{ end }}>{{ $version.Title }}</a>
+      {{ range $version.Pages.ByWeight }}
+      {{ if not .Params.exclude_navigation }}
+      <a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a>
+      {{ if .IsSection }}
+        {{ partial "nav-children.html" (dict "section" . "current" $ "depth" 1) }}
+      {{ end }}
+      {{ end }}
+      {{ end }}
+    </nav>
+    {{ end }}
+  </aside>
+  <main>
+    {{ partial "breadcrumbs.html" (dict "page" . "version" $version) }}
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ with .File }}{{ partial "page-actions.html" $ }}{{ end }}
+</div>
+</body>
+</html>

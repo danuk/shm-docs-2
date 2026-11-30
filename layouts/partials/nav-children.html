@@ -1,0 +1,11 @@
+{{ $current := .current }}
+{{ $depth := .depth }}
+{{ $section := .section }}
+{{ range $section.Pages.ByWeight }}
+  {{ if and (not .Params.exclude_navigation) (or (le (len $section.Pages) 12) (eq $current.RelPermalink .RelPermalink) ($current.IsDescendant .)) }}
+    <a class="nested" style="padding-left: {{ mul $depth 1.5 }}rem" href="{{ .RelPermalink }}"{{ if eq $current.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a>
+    {{ if and .IsSection (or (eq $current.RelPermalink .RelPermalink) ($current.IsDescendant .)) }}
+      {{ partial "nav-children.html" (dict "section" . "current" $current "depth" (add $depth 1)) }}
+    {{ end }}
+  {{ end }}
+{{ end }}

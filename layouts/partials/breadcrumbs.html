@@ -1,0 +1,22 @@
+{{ $page := .page }}
+{{ $version := .version }}
+{{ $root := site.Home }}
+{{ $inVersion := and $version (or (eq $page.RelPermalink $version.RelPermalink) ($page.IsDescendant $version)) }}
+{{ if $inVersion }}{{ $root = $version }}{{ end }}
+<nav aria-label="Навигационная цепочка" class="td-breadcrumbs">
+  <ol class="breadcrumb">
+    {{ if eq $page.RelPermalink $root.RelPermalink }}
+      <li class="breadcrumb-item active" aria-current="page">Документация</li>
+    {{ else }}
+      <li class="breadcrumb-item"><a href="{{ $root.RelPermalink }}">Документация</a></li>
+      {{ if $inVersion }}
+        {{ range $page.Ancestors.Reverse }}
+          {{ if .IsDescendant $version }}
+            <li class="breadcrumb-item"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+          {{ end }}
+        {{ end }}
+      {{ end }}
+      <li class="breadcrumb-item active" aria-current="page">{{ if eq $page.Kind "404" }}Страница не найдена{{ else }}{{ $page.LinkTitle }}{{ end }}</li>
+    {{ end }}
+  </ol>
+</nav>

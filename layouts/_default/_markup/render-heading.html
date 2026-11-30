@@ -1,0 +1,1 @@
+<h{{ .Level }} id="{{ .Anchor }}">{{ .Text | safeHTML }}{{ partial "heading-anchor.html" (dict "id" .Anchor "title" .PlainText) }}</h{{ .Level }}>

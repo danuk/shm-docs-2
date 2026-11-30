@@ -1,0 +1,7 @@
+{{- if or (eq .Type "tt2") (and (in (slice "" "text" "go") .Type) (or (strings.Contains .Inner "{{") (strings.Contains .Inner "<%") (strings.Contains .Inner "[%"))) -}}
+  <div class="highlight"><pre class="tt2-code" tabindex="0"><code class="language-tt2">{{ .Inner }}</code></pre></div>
+{{- else if .Type -}}
+  {{- transform.Highlight .Inner .Type .Options -}}
+{{- else -}}
+  <pre tabindex="0"><code>{{ .Inner }}</code></pre>
+{{- end -}}

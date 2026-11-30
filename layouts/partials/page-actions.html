@@ -1,0 +1,22 @@
+{{ $repo := site.Params.github_repo }}
+{{ $branch := site.Params.github_branch }}
+<aside class="page-actions" aria-label="Навигация по странице">
+  <div class="page-actions-inner">
+  <nav class="td-page-meta" aria-label="Действия со страницей">
+    {{ with $repo }}
+    {{ $source := path.Join site.Params.github_content_path (replace $.File.Path "\\" "/") }}
+    {{ $query := querify "title" $.Title }}
+    <a href="{{ printf "%s/blob/%s/%s" $repo $branch $source }}" target="_blank" rel="noopener"><i class="fa fa-file-alt fa-fw" aria-hidden="true"></i> Посмотреть исходный файл</a>
+    <a href="{{ printf "%s/edit/%s/%s" $repo $branch $source }}" target="_blank" rel="noopener"><i class="fa fa-edit fa-fw" aria-hidden="true"></i> Отредактировать страницу</a>
+    {{ if or $.IsHome $.IsSection }}
+    <a href="{{ printf "%s/new/%s/%s" $repo $branch (path.Dir $source) }}" target="_blank" rel="noopener"><i class="fa fa-plus fa-fw" aria-hidden="true"></i> Создать страницу</a>
+    {{ end }}
+    <a href="{{ printf "%s/issues/new?%s" $repo $query | safeURL }}" target="_blank" rel="noopener"><i class="fab fa-github fa-fw" aria-hidden="true"></i> Предложить изменения документации</a>
+    {{ end }}
+    {{ with site.Params.github_project_repo }}
+    <a href="{{ . }}/issues/new" target="_blank" rel="noopener"><i class="fas fa-tasks fa-fw" aria-hidden="true"></i> Предложить доработки по проекту</a>
+    {{ end }}
+  </nav>
+  {{ partial "page-toc.html" . }}
+  </div>
+</aside>

@@ -1,0 +1,11 @@
+{{ define "main" }}
+<article class="td-content">
+  <h1>{{ .Title }}</h1>
+  <p>Поиск выполняется по выбранной версии документации.</p>
+  <div id="search-results" data-index="{{ "index.json" | relURL }}" data-version="{{ .Parent.RelPermalink }}">
+    <p role="status" aria-live="polite">Введите запрос в поле поиска.</p>
+    <ol></ol>
+  </div>
+</article>
+<script defer src="{{ "js/search.js" | relURL }}"></script>
+{{ end }}

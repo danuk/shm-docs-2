@@ -1,0 +1,16 @@
+baseURL = "/"
+languageCode = "ru"
+title = "Документация SHM"
+disableKinds = ["taxonomy", "term", "RSS"]
+theme = "docsy"
+
+[outputs]
+home = ["HTML", "JSON"]
+
+[params]
+github_branch = "master"
+github_content_path = "content"
+github_project_repo = "https://github.com/danuk/shm"
+
+[markup.goldmark.renderer]
+unsafe = false
