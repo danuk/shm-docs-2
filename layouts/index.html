@@ -1,0 +1,20 @@
+{{- $latest := partial "latest-version.html" . -}}
+{{- range site.AllPages -}}
+  {{- if and (or (eq .Kind "page") (eq .Kind "section")) (strings.HasPrefix .RelPermalink $latest.RelPermalink) -}}
+    {{- $suffix := strings.TrimPrefix $latest.RelPermalink .RelPermalink -}}
+    {{- $output := printf "versions/current/%sindex.html" $suffix -}}
+    {{- $content := partial "current-redirect.html" (dict "target" .RelPermalink "canonical" .Permalink) -}}
+    {{- $published := (resources.FromString $output (printf "%s" $content)).RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- $current := "versions/current/" | relURL -}}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url={{ $current }}">
+  <link rel="canonical" href="{{ $latest.Permalink }}">
+  <title>Документация SHM</title>
+</head>
+</html>

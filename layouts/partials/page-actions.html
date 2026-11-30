@@ -4,7 +4,11 @@
   <div class="page-actions-inner">
   <nav class="td-page-meta" aria-label="Действия со страницей">
     {{ with $repo }}
-    {{ $source := path.Join site.Params.github_content_path (replace $.File.Path "\\" "/") }}
+    {{ $contentRoot := printf "%s/" (replace (path.Join hugo.WorkingDir "content") "\\" "/") }}
+    {{ $filename := replace $.File.Filename "\\" "/" }}
+    {{ if not (strings.HasPrefix $filename $contentRoot) }}{{ errorf "Страница %s находится вне каталога content" $filename }}{{ end }}
+    {{ $sourcePath := strings.TrimPrefix $contentRoot $filename }}
+    {{ $source := path.Join site.Params.github_content_path $sourcePath }}
     {{ $query := querify "title" $.Title }}
     <a href="{{ printf "%s/blob/%s/%s" $repo $branch $source }}" target="_blank" rel="noopener"><i class="fa fa-file-alt fa-fw" aria-hidden="true"></i> Посмотреть исходный файл</a>
     <a href="{{ printf "%s/edit/%s/%s" $repo $branch $source }}" target="_blank" rel="noopener"><i class="fa fa-edit fa-fw" aria-hidden="true"></i> Отредактировать страницу</a>

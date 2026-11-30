@@ -1,4 +1,5 @@
-{{ $version := site.GetPage "/versions/current" }}
+{{ $latest := partial "latest-version.html" . }}
+{{ $version := $latest }}
 {{ with site.GetPage "/versions" }}
   {{ range .Sections }}{{ if or (eq $.RelPermalink .RelPermalink) ($.IsDescendant .) }}{{ $version = . }}{{ end }}{{ end }}
 {{ end }}
@@ -8,12 +9,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ .Title }} — {{ site.Title }}</title>
+  <title>{{ if ne .Title site.Title }}{{ .Title }} — {{ end }}{{ site.Title }}</title>
   {{ $docsy := resources.Get "scss/main.scss" | css.Sass }}
   <link rel="stylesheet" href="{{ $docsy.RelPermalink }}">
   <link rel="stylesheet" href="{{ "css/site.css" | relURL }}?v={{ readFile "static/css/site.css" | sha256 }}">
   <script defer src="{{ "js/tabs.js" | relURL }}?v={{ readFile "static/js/tabs.js" | sha256 }}"></script>
   <script defer src="{{ "js/highlight-tt2.js" | relURL }}?v={{ readFile "static/js/highlight-tt2.js" | sha256 }}"></script>
+  <script defer src="{{ "js/versions.js" | relURL }}?v={{ readFile "static/js/versions.js" | sha256 }}"></script>
   <script defer src="{{ "js/copy-code.js" | relURL }}"></script>
   {{ if or .Params.mermaid (.Store.Get "hasMermaid") }}
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@8.13.4/dist/mermaid.min.js" integrity="sha512-JERecFUBbsm75UpkVheAuDOE8NdHjQBrPACfEQYPwvPG+fjgCpHAz1Jw2ci9EXmd3DdfiWth3O3CQvcfEg8gsA==" crossorigin="anonymous"></script>
@@ -24,8 +26,24 @@
 <header class="topbar">
   <a class="brand" href="{{ "" | relURL }}">{{ with resources.Get "icons/logo.svg" }}<img src="{{ .RelPermalink }}" alt="">{{ end }} SHM / Документация</a>
   {{ with site.GetPage "/versions" }}
-  <nav aria-label="Версии документации"><span>Версии:</span>
-    {{ range .Sections.ByWeight }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+    {{ $currentRoot := "versions/current/" | relURL }}
+    {{ $selected := $version }}
+    {{ $suffix := "" }}
+    {{ if strings.HasPrefix $.RelPermalink $version.RelPermalink }}
+      {{ $suffix = strings.TrimPrefix $version.RelPermalink $.RelPermalink }}
+    {{ end }}
+  <nav aria-label="Версии документации" class="version-picker">
+    <label for="version-select">Версия:</label>
+    <select id="version-select" data-current-root="{{ $currentRoot }}" data-current-version="{{ path.Base $latest.RelPermalink }}" disabled>
+      {{ range .Sections.ByWeight }}{{ if ne .RelPermalink $currentRoot }}
+      <option value="{{ printf "%s%s" .RelPermalink $suffix }}" data-root="{{ .RelPermalink }}" data-version="{{ path.Base .RelPermalink }}"{{ if eq .RelPermalink $selected.RelPermalink }} selected{{ end }}>{{ path.Base .RelPermalink }}</option>
+      {{ end }}{{ end }}
+    </select>
+    <noscript>
+      {{ range .Sections.ByWeight }}{{ if ne .RelPermalink $currentRoot }}
+      <a href="{{ printf "%s%s" .RelPermalink $suffix }}">{{ path.Base .RelPermalink }}</a>
+      {{ end }}{{ end }}
+    </noscript>
   </nav>
   {{ end }}
   {{ with $version }}

@@ -4,6 +4,10 @@ title = "Документация SHM"
 disableKinds = ["taxonomy", "term", "RSS"]
 theme = "docsy"
 
+[[module.mounts]]
+source = "content"
+target = "content"
+
 [outputs]
 home = ["HTML", "JSON"]
 

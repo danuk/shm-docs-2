@@ -1,0 +1,34 @@
+{{- $latest := false -}}
+{{- $latestParts := slice -}}
+{{- with site.GetPage "/versions" -}}
+  {{- range .Sections -}}
+    {{- $name := path.Base .RelPermalink -}}
+    {{- if ne $name "current" -}}
+      {{- if not (findRE `^[0-9]+(\.[0-9]+)+$` $name) -}}
+        {{- errorf "Неверное имя версии %q: используйте числа через точку" $name -}}
+      {{- end -}}
+      {{- $parts := split $name "." -}}
+      {{- $newer := not $latest -}}
+      {{- if $latest -}}
+        {{- $length := len $parts -}}
+        {{- if gt (len $latestParts) $length -}}{{- $length = len $latestParts -}}{{- end -}}
+        {{- $decided := false -}}
+        {{- range seq 0 (sub $length 1) -}}
+          {{- if not $decided -}}
+            {{- $candidate := 0 -}}
+            {{- $previous := 0 -}}
+            {{- if lt . (len $parts) -}}{{- $candidate = int (index $parts .) -}}{{- end -}}
+            {{- if lt . (len $latestParts) -}}{{- $previous = int (index $latestParts .) -}}{{- end -}}
+            {{- if ne $candidate $previous -}}
+              {{- $newer = gt $candidate $previous -}}
+              {{- $decided = true -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if $newer -}}{{- $latest = . -}}{{- $latestParts = $parts -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $latest -}}{{- errorf "Не найдены версии документации" -}}{{- end -}}
+{{- return $latest -}}
