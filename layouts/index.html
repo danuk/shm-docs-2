@@ -5,6 +5,9 @@
     {{- $output := printf "versions/current/%sindex.html" $suffix -}}
     {{- $content := partial "current-redirect.html" (dict "target" .RelPermalink "canonical" .Permalink) -}}
     {{- $published := (resources.FromString $output (printf "%s" $content)).RelPermalink -}}
+    {{- if eq $suffix "modules/base/" -}}
+      {{- $published = (resources.FromString "versions/current/common-methods/index.html" (printf "%s" $content)).RelPermalink -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- $current := "versions/current/" | relURL -}}

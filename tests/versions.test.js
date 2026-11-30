@@ -98,6 +98,16 @@ test("3.9 inherits missing pages and uses its own files when present", () => {
     }
     const changed = page("3.9", "api/config");
     const inherited = page("3.9", "modules/service");
+    const base = page("3.9", "modules/base");
+    assert.match(inherited, /<a class="section-link" href="\/versions\/3\.9\/modules\/"><span class="sidebar-icon" aria-hidden="true">[^<]+<\/span><span>Модули<\/span><\/a>/);
+    assert.match(inherited, /<a class="nested"[^>]+href="\/versions\/3\.9\/install\/docker\/"[^>]*>Docker<\/a>/);
+    assert.match(inherited, /href="\.\.\/base\/#tab-%D1%88%D0%B0%D0%B1%D0%BB%D0%BE%D0%BD%D1%8B">общие методы<\/a>/);
+    assert.match(base, /id="выбор-записей"/);
+    assert.match(base, /id="изменение-данных"/);
+    assert.match(base, /href="\.\.\/\.\.\/setup\/templates\/filter\/"/);
+    assert.match(page("3.9", "common-methods"), /url=\/versions\/3\.9\/modules\/base\//);
+    assert.match(page("3.8", "common-methods"), /url=\/versions\/3\.8\/modules\/base\//);
+    assert.match(page("current", "common-methods"), /window\.location\.replace\("\/versions\/3\.9\/modules\/base\/"/);
     assert.match(changed, /version-specific-change/);
     assert.doesNotMatch(page("3.8", "api/config"), /version-specific-change/);
     assert.match(inherited, /inherited-base-change/);

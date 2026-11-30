@@ -4,6 +4,16 @@
   {{ range .Sections }}{{ if or (eq $.RelPermalink .RelPermalink) ($.IsDescendant .) }}{{ $version = . }}{{ end }}{{ end }}
 {{ end }}
 {{ $content := .Content }}
+{{ $sectionIcons := dict
+  "architecture/" "🏗️"
+  "install/" "📦"
+  "modules/" "🧩"
+  "setup/" "⚙️"
+  "manage/" "🛠️"
+  "api/" "🔌"
+  "contribution/" "🤝"
+  "faq/" "❓"
+}}
 <!doctype html>
 <html lang="ru">
 <head>
@@ -58,10 +68,11 @@
   <aside class="sidebar">
     {{ with $version }}
     <nav aria-label="Разделы документации">
-      <a href="{{ $version.RelPermalink }}"{{ if eq $.RelPermalink $version.RelPermalink }} aria-current="page"{{ end }}>{{ $version.Title }}</a>
+      <a class="section-link" href="{{ $version.RelPermalink }}"{{ if eq $.RelPermalink $version.RelPermalink }} aria-current="page"{{ end }}><span class="sidebar-icon" aria-hidden="true">📚</span><span>{{ $version.Title }}</span></a>
       {{ range $version.Pages.ByWeight }}
       {{ if not .Params.exclude_navigation }}
-      <a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a>
+      {{ $icon := index $sectionIcons (strings.TrimPrefix $version.RelPermalink .RelPermalink) }}
+      <a class="section-link" href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}><span class="sidebar-icon" aria-hidden="true">{{ $icon }}</span><span>{{ .Title }}</span></a>
       {{ if .IsSection }}
         {{ partial "nav-children.html" (dict "section" . "current" $ "depth" 1) }}
       {{ end }}
