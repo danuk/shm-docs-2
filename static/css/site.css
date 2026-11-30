@@ -127,16 +127,15 @@ main { min-width: 0; padding: 2rem 3rem 4rem; }
 [role=tab]:focus-visible { outline: 2px solid #30638e; outline-offset: -2px; }
 [hidden] { display: none !important; }
 @media (hover: none) { .heading-anchor { opacity: 1; } }
-@media (max-width: 991px) {
-  .layout-with-tools { grid-template-columns: 16rem minmax(0, 1fr); }
-  .page-actions { grid-column: 2; padding: 1.5rem 3rem; border-top: 1px solid #dee2e6; border-left: 0; }
+@media (max-width: 1024px) {
+  .layout, .layout-with-tools { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+  .page-actions { grid-column: 1; padding: 1.5rem 3rem; border-top: 1px solid #dee2e6; border-left: 0; }
   .page-actions-inner { position: static; max-height: none; overflow: visible; }
 }
 @media (max-width: 767px) {
   .topbar { position: static; }
   .layout { display: block; }
-  .sidebar { padding: 1rem; border-right: 0; border-bottom: 1px solid #dee2e6; }
-  .sidebar nav { position: static; max-height: none; }
   .page-actions { padding: 1.5rem 1rem; }
   main { padding: 1.5rem 1rem 3rem; }
 }

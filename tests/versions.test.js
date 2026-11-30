@@ -107,9 +107,8 @@ test("3.9 inherits missing pages and uses its own files when present", () => {
     assert.match(inherited, /data-tab-title="API"/);
     assert.match(inherited, /<a class="section-link" href="\/versions\/3\.9\/modules\/"><span class="sidebar-icon" aria-hidden="true">[^<]+<\/span><span>Модули<\/span><\/a>/);
     assert.match(inherited, /<a class="nested"[^>]+href="\/versions\/3\.9\/install\/docker\/"[^>]*>Docker<\/a>/);
-    for (const section of ["setup", "api"]) {
-      assert.match(inherited, new RegExp(`<a class="nested"[^>]+href="/versions/3\\.9/${section}/templates/"[^>]*><span class="nested-icon" aria-hidden="true">[^<]+</span>Шаблоны</a>`));
-    }
+    assert.match(inherited, /<a class="nested"[^>]+href="\/versions\/3\.9\/setup\/templates\/"[^>]*><span class="nested-icon" aria-hidden="true">[^<]+<\/span>Шаблоны<\/a>/);
+    assert.match(inherited, /<a class="nested"[^>]+href="\/versions\/3\.9\/api\/templates\/"[^>]*>Шаблоны<\/a>/);
     assert.match(inherited, /href="\.\.\/base\/#tab-%D1%88%D0%B0%D0%B1%D0%BB%D0%BE%D0%BD%D1%8B">общие методы<\/a>/);
     assert.match(base, /id="выбор-записей"/);
     assert.match(base, /id="изменение-данных"/);
