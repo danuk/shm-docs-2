@@ -34,6 +34,7 @@
   {{ end }}
 </head>
 <body>
+{{ partial "yandex-metrika.html" . }}
 <header class="topbar">
   <a class="brand" href="{{ "" | relURL }}">{{ with resources.Get "icons/logo.svg" }}<img src="{{ .RelPermalink }}" alt="">{{ end }} SHM / Документация</a>
   {{ with site.GetPage "/versions" }}

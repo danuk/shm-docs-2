@@ -17,6 +17,15 @@ test("current redirects to the latest version with matching pages", () => {
     ]);
 
     const pages = JSON.parse(fs.readFileSync(path.join(destination, "index.json"), "utf8"));
+    const robots = fs.readFileSync(path.join(destination, "robots.txt"), "utf8");
+    const sitemap = fs.readFileSync(path.join(destination, "sitemap.xml"), "utf8");
+    assert.match(robots, /Sitemap: https:\/\/docs\.example\.com\/subdir\/sitemap\.xml/);
+    assert.match(sitemap, /<loc>https:\/\/docs\.example\.com\/subdir\/versions\/3\.8\/<\/loc>/);
+    assert.doesNotMatch(sitemap, /<loc>https:\/\/docs\.example\.com\/subdir\/<\/loc>|\/versions\/current\/|\/search\/<\/loc>/);
+    const documentation = fs.readFileSync(path.join(destination, "versions/3.8/index.html"), "utf8");
+    assert.equal((documentation.match(/metrika\/tag\.js\?id=114863706/g) || []).length, 1);
+    assert.match(documentation, /ym\(114863706, 'init', \{ssr:true, webvisor:true/);
+    assert.match(documentation, /https:\/\/mc\.yandex\.ru\/watch\/114863706/);
     function snapshot(version) {
       const prefix = `/subdir/versions/${version}/`;
       return pages
@@ -119,8 +128,8 @@ test("3.9 inherits missing pages and uses its own files when present", () => {
     assert.match(base, /id="выбор-записей"/);
     assert.match(base, /id="изменение-данных"/);
     assert.match(base, /href="\.\.\/\.\.\/setup\/templates\/filter\/"/);
-    assert.match(page("3.9", "common-methods"), /url=\/versions\/3\.9\/modules\/base\//);
-    assert.match(page("3.8", "common-methods"), /url=\/versions\/3\.8\/modules\/base\//);
+    assert.match(page("3.9", "common-methods"), /url=https:\/\/docs\.myshm\.ru\/versions\/3\.9\/modules\/base\//);
+    assert.match(page("3.8", "common-methods"), /url=https:\/\/docs\.myshm\.ru\/versions\/3\.8\/modules\/base\//);
     assert.match(page("current", "common-methods"), /window\.location\.replace\("\/versions\/3\.9\/modules\/base\/"/);
     assert.match(changed, /version-specific-change/);
     assert.doesNotMatch(page("3.8", "api/config"), /version-specific-change/);

@@ -1,7 +1,8 @@
-baseURL = "/"
+baseURL = "https://docs.myshm.ru/"
 languageCode = "ru"
 title = "Документация SHM"
 disableKinds = ["taxonomy", "term", "RSS"]
+enableRobotsTXT = true
 theme = "docsy"
 
 [[module.mounts]]
