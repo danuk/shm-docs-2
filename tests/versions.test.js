@@ -26,6 +26,13 @@ test("current redirects to the latest version with matching pages", () => {
     assert.equal((documentation.match(/metrika\/tag\.js\?id=114863706/g) || []).length, 1);
     assert.match(documentation, /ym\(114863706, 'init', \{ssr:true, webvisor:true/);
     assert.match(documentation, /https:\/\/mc\.yandex\.ru\/watch\/114863706/);
+    const home = fs.readFileSync(path.join(destination, "index.html"), "utf8");
+    const currentHome = fs.readFileSync(path.join(destination, "versions/current/index.html"), "utf8");
+    for (const page of [home, currentHome]) {
+      assert.equal((page.match(/metrika\/tag\.js\?id=114863706/g) || []).length, 1);
+      assert.match(page, /ym\(114863706, 'init'/);
+      assert.match(page, /https:\/\/mc\.yandex\.ru\/watch\/114863706/);
+    }
     function snapshot(version) {
       const prefix = `/subdir/versions/${version}/`;
       return pages
