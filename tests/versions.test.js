@@ -32,6 +32,18 @@ test("current redirects to the latest version with matching pages", () => {
       assert.equal((page.match(/metrika\/tag\.js\?id=114863706/g) || []).length, 1);
       assert.match(page, /ym\(114863706, 'init'/);
       assert.match(page, /https:\/\/mc\.yandex\.ru\/watch\/114863706/);
+      const redirect = page.match(/<script>(window\.location\.replace\([^<]+)<\/script>/);
+      assert.ok(redirect);
+      let redirectedURL;
+      const window = {
+        location: {
+          search: "?_ym_debug=1&test=value",
+          hash: "#installation",
+          replace(url) { redirectedURL = url; },
+        },
+      };
+      require("node:vm").runInNewContext(redirect[1], { window });
+      assert.ok(redirectedURL.endsWith("?_ym_debug=1&test=value#installation"));
     }
     function snapshot(version) {
       const prefix = `/subdir/versions/${version}/`;
